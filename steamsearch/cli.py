@@ -18,10 +18,14 @@ def load_engine(name: str) -> SearchEngine:
         from steamsearch.engines.postgres_engine import PostgresEngine
 
         return PostgresEngine()
+    if name == "pylucene":
+        from steamsearch.engines.pylucene_engine import PyLuceneEngine
+
+        return PyLuceneEngine()
     raise ValueError(f"Motore sconosciuto: {name}")
 
 
-ENGINES = ("whoosh", "postgres")
+ENGINES = ("whoosh", "postgres", "pylucene")
 
 
 def main() -> None:

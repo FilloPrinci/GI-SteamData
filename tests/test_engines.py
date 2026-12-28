@@ -24,10 +24,15 @@ def test_schema():
         connection.execute(f"DROP SCHEMA {TEST_SCHEMA} CASCADE")
 
 
-@pytest.fixture(params=["whoosh", "postgres"])
+@pytest.fixture(params=["whoosh", "postgres", "pylucene"])
 def empty_engine(request, tmp_path):
     if request.param == "whoosh":
         return WhooshEngine(tmp_path / "whoosh")
+    if request.param == "pylucene":
+        pytest.importorskip("lucene", reason="PyLucene non installato: esegui ./setup.sh")
+        from steamsearch.engines.pylucene_engine import PyLuceneEngine
+
+        return PyLuceneEngine(tmp_path / "pylucene")
     return PostgresEngine(schema=request.getfixturevalue("test_schema"))
 
 

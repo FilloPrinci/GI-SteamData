@@ -2,16 +2,12 @@
 
 Confronto di tre sistemi di ricerca full-text (**PostgreSQL**, **PyLucene**, **Whoosh**) su un catalogo di giochi Steam. Progetto per l'esame di Gestione dell'Informazione, UNIMORE.
 
-## Uso dell'intelligenza artificiale
-
-Questo progetto è stato realizzato con l'AI: il codice, i test e la documentazione sono stati scritti con Claude (Anthropic), su indicazioni e scelte di Filippo.
-
 ## Stato
 
 - [x] Struttura, ambiente e preparazione dei dati
 - [x] Motore Whoosh (BM25F, TF-IDF)
 - [x] Motore PostgreSQL (`ts_rank`, `ts_rank_cd`)
-- [ ] Motore PyLucene (BM25, TF-IDF)
+- [x] Motore PyLucene (BM25, TF-IDF)
 - [ ] Benchmark: 10 UIN, giudizi di rilevanza, metriche, grafici
 - [ ] Pagina web di confronto
 
@@ -54,6 +50,7 @@ Fonte: [FronkonGames/steam-games-dataset](https://huggingface.co/datasets/Fronko
 python -m steamsearch.cli index whoosh
 python -m steamsearch.cli search whoosh "open world survival" --ranking bm25
 python -m steamsearch.cli index postgres
+python -m steamsearch.cli index pylucene
 python -m steamsearch.cli search postgres "open world survival" --ranking ts_rank_cd
 ```
 
@@ -61,8 +58,9 @@ python -m steamsearch.cli search postgres "open world survival" --ranking ts_ran
 |---|---|
 | `whoosh` | `bm25`, `tfidf` |
 | `postgres` | `ts_rank`, `ts_rank_cd` |
+| `pylucene` | `bm25`, `tfidf` |
 
-Le query si scrivono allo stesso modo in entrambi i motori:
+Le query si scrivono allo stesso modo in tutti i motori:
 
 | Query | Significato |
 |---|---|
@@ -71,6 +69,8 @@ Le query si scrivono allo stesso modo in entrambi i motori:
 | `tags:horror AND zombie` | campo specifico più testo libero |
 | `zombie AND NOT tags:horror` | esclusione |
 | `surviv*` | prefisso |
+
+Se mescoli AND e OR usa le parentesi, per esempio `(ghosts OR crops) AND dark`: senza, Lucene interpreta la precedenza in modo diverso dagli altri due.
 
 Campi disponibili: `title`, `description`, `genres`, `tags`, `categories`, `developers`, `publishers`.
 
@@ -81,3 +81,7 @@ PostgreSQL non prevede la ricerca su campi nel suo linguaggio: la sintassi `camp
 ```bash
 python -m pytest
 ```
+
+## Uso dell'AI
+
+Codice, test e documentazione scritti con Claude (Anthropic), su indicazioni e scelte di Filippo.
