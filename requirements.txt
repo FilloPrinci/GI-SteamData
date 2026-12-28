@@ -1,0 +1,8 @@
+Whoosh==2.7.4
+psycopg[binary]>=3.2
+pandas>=2.2
+pyarrow>=17
+huggingface_hub>=0.25
+Flask>=3.0
+matplotlib>=3.9
+pytest>=8.0
