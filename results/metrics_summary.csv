@@ -1,7 +1,7 @@
 engine,ranking,P,AP,NDCG
-whoosh,bm25,0.6,0.4983,0.7717
-whoosh,tfidf,0.53,0.4406,0.7301
-postgres,ts_rank,0.57,0.4927,0.7143
-postgres,ts_rank_cd,0.53,0.481,0.7217
-pylucene,bm25,0.58,0.4743,0.7595
-pylucene,tfidf,0.52,0.4399,0.7368
+whoosh,bm25,0.61,0.5141,0.7787
+whoosh,tfidf,0.55,0.4585,0.7398
+postgres,ts_rank,0.58,0.5092,0.7186
+postgres,ts_rank_cd,0.55,0.5073,0.7336
+pylucene,bm25,0.59,0.4904,0.7665
+pylucene,tfidf,0.54,0.4607,0.7575
