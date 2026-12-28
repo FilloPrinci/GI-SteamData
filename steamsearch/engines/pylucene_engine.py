@@ -12,7 +12,12 @@ from steamsearch.engines.base import QueryError, SearchEngine, SearchResult
 
 # La macchina virtuale Java si avvia una volta sola e prima di importare le classi.
 if lucene.getVMEnv() is None:
-    lucene.initVM(vmargs=["-Djava.awt.headless=true"])
+    logging_config = Path(__file__).with_name("java_logging.properties")
+    lucene.initVM(vmargs=[
+        "-Djava.awt.headless=true",
+        "--enable-native-access=ALL-UNNAMED",  # evita un avviso delle versioni recenti di Java
+        f"-Djava.util.logging.config.file={logging_config}",
+    ])
 
 from java.nio.file import Paths  # noqa: E402
 from java.util import HashMap  # noqa: E402
