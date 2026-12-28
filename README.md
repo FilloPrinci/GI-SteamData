@@ -76,6 +76,16 @@ Campi disponibili: `title`, `description`, `genres`, `tags`, `categories`, `deve
 
 PostgreSQL non prevede la ricerca su campi nel suo linguaggio: la sintassi `campo:valore` è tradotta in SQL da `steamsearch/engines/postgres_query.py`.
 
+## Benchmark
+
+Le 10 UIN, con descrizione, caratteristica e query, sono in `benchmark/uin.txt`.
+
+```bash
+python -m steamsearch.judge
+```
+
+Raccoglie i primi 10 risultati di ogni configurazione e chiede un voto per ogni gioco: 0 non pertinente, 1 in parte, 2 pertinente. L'ordine è casuale e non si vede quale motore ha trovato il gioco, per non influenzare il voto. I voti sono salvati subito in `benchmark/judgments.csv`: si può smettere e riprendere quando si vuole.
+
 ## Test
 
 ```bash

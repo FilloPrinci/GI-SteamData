@@ -1,0 +1,52 @@
+# Benchmark: 10 UIN (User Information Need).
+# La stessa query è inviata a tutti i motori, che accettano la stessa sintassi.
+
+UIN 1
+Descrizione: Trovare i giochi della serie Half-Life, comprese espansioni e mod ambientate nello stesso universo.
+Caratteristica: ricerca per frase su un nome proprio, spesso scritto con il trattino
+Query: "half life"
+
+UIN 2
+Descrizione: Trovare sparatutto gratuiti in cui si gioca a squadre.
+Caratteristica: campo strutturato (genere) combinato con testo libero
+Query: genres:"free to play" AND shooter AND team
+
+UIN 3
+Descrizione: Trovare giochi di corse con i kart.
+Caratteristica: un termine raro (kart) insieme a uno molto frequente (racing), soggetto a stemming
+Query: kart racing
+
+UIN 4
+Descrizione: Trovare sparatutto in prima persona.
+Caratteristica: sigla ambigua (anche "frame al secondo") e con un sinonimo che la query non contiene
+Query: fps
+
+UIN 5
+Descrizione: Trovare giochi multiplayer da giocare in più persone sullo stesso schermo.
+Caratteristica: frase in un campo il cui valore contiene una barra (Shared/Split Screen)
+Query: categories:"split screen" AND multiplayer
+
+UIN 6
+Descrizione: Trovare giochi con zombie in cui si sopravvive o si collabora con altri giocatori.
+Caratteristica: operatori booleani annidati, con campo e frase
+Query: tags:zombies AND (survival OR "co op")
+
+UIN 7
+Descrizione: Trovare giochi di sopravvivenza open world in cui si costruiscono oggetti.
+Caratteristica: più termini molto frequenti, in OR
+Query: open world survival crafting
+
+UIN 8
+Descrizione: Trovare giochi roguelike o roguelite.
+Caratteristica: ricerca per prefisso, con più varianti della stessa parola
+Query: rogue*
+
+UIN 9
+Descrizione: Trovare giochi in cui si comanda o si esplora con un sottomarino.
+Caratteristica: termine singolo e raro
+Query: submarine
+
+UIN 10
+Descrizione: Trovare giochi in cui il viaggio nel tempo è parte della storia o del gioco.
+Caratteristica: due termini comuni che hanno senso solo se vicini tra loro
+Query: time AND travel

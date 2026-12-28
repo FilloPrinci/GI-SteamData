@@ -6,6 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
 CORPUS_PATH = ROOT / "data" / "processed" / "corpus.jsonl"
+UIN_PATH = ROOT / "benchmark" / "uin.txt"
+JUDGMENTS_PATH = ROOT / "benchmark" / "judgments.csv"
 INDEX_DIR = ROOT / "data" / "indexes"
 DATABASE_URL = os.environ.get(
     "DATABASE_URL", "postgresql://steamsearch:steamsearch@127.0.0.1:5433/steamsearch"
