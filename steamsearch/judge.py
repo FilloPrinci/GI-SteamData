@@ -6,12 +6,15 @@ una configurazione: controllarne 10.000 per ogni query sarebbe impossibile.
 
 import argparse
 import csv
+import json
 import random
 import textwrap
 from collections.abc import Iterable
 from pathlib import Path
 
-from steamsearch.config import CORPUS_PATH, JUDGMENTS_PATH, UIN_PATH
+from steamsearch.config import (
+    AI_JUDGMENTS_PATH, CORPUS_PATH, JUDGMENTS_PATH, UIN_PATH,
+)
 from steamsearch.corpus import Game, read_corpus
 from steamsearch.engines import ENGINES, load_engine
 from steamsearch.engines.base import SearchEngine
@@ -90,6 +93,71 @@ def review(numbers: list[int]) -> None:
                 append_judgment(JUDGMENTS_PATH, number, games[app_id], relevance)
 
 
+def find_missing(judgments: Judgments) -> list[tuple[Uin, list[int]]]:
+    """Per ogni UIN, i giochi del pool che non hanno ancora un voto dato a mano."""
+    engines = [load_engine(name) for name in ENGINES]
+    return [(uin, [app_id for app_id in build_pool(uin, engines)
+                   if (uin.number, app_id) not in judgments])
+            for uin in read_uins(UIN_PATH)]
+
+
+def export(path: Path) -> None:
+    """Salva i giochi senza voto, senza indicare quale motore li ha trovati."""
+    games = {game.app_id: game for game in read_corpus(CORPUS_PATH)}
+    count = 0
+    with path.open("w", encoding="utf-8") as target:
+        for uin, pool in find_missing(read_judgments(JUDGMENTS_PATH)):
+            for app_id in pool:
+                game = games[app_id]
+                target.write(json.dumps({
+                    "uin": uin.number, "app_id": app_id, "title": game.title,
+                    "genres": game.genres, "tags": game.tags, "categories": game.categories,
+                    "description": textwrap.shorten(game.description, 700, placeholder=" [...]"),
+                }, ensure_ascii=False) + "\n")
+                count += 1
+    print(f"{count} giochi da votare salvati in {path}")
+
+
+def main() -> None:
+    games = {game.app_id: game for game in read_corpus(CORPUS_PATH)}
+    judgments = read_judgments(JUDGMENTS_PATH)
+    proposals = read_judgments(AI_JUDGMENTS_PATH)
+    todo = find_missing(judgments)
+    left = sum(len(pool) for _, pool in todo)
+    print(f"Voti già dati: {len(judgments)}. Da dare: {left}.")
+    for uin, pool in todo:
+        if not pool:
+            continue
+        print(f"\n{'=' * 90}\nUIN {uin.number}: {uin.description}")
+        for app_id in pool:
+            # Se c'è una proposta dell'AI, Invio la conferma.
+            relevance = ask(games[app_id], proposals.get((uin.number, app_id)))
+            if relevance is None:
+                print(f"Salvato. Restano {left} voti.")
+                return
+            append_judgment(JUDGMENTS_PATH, uin.number, games[app_id], relevance)
+            left -= 1
+    print("\nTutti i voti sono stati dati.")
+
+
+def review(numbers: list[int]) -> None:
+    """Ripropone i voti già dati per le UIN indicate."""
+    games = {game.app_id: game for game in read_corpus(CORPUS_PATH)}
+    judgments = read_judgments(JUDGMENTS_PATH)
+    for uin in read_uins(UIN_PATH):
+        if uin.number not in numbers:
+            continue
+        print(f"\n{'=' * 90}\nUIN {uin.number}: {uin.description}")
+        for (number, app_id), current in judgments.items():
+            if number != uin.number:
+                continue
+            relevance = ask(games[app_id], current)
+            if relevance is None:
+                return
+            if relevance != current:
+                append_judgment(JUDGMENTS_PATH, number, games[app_id], relevance)
+
+
 def main() -> None:
     games = {game.app_id: game for game in read_corpus(CORPUS_PATH)}
     engines = [load_engine(name) for name in ENGINES]
@@ -117,9 +185,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(prog="steamsearch.judge")
     parser.add_argument("--review", type=int, nargs="+", metavar="UIN",
                         help="rivede i voti già dati per queste UIN")
+    parser.add_argument("--export", type=Path, metavar="FILE",
+                        help="salva in un file i giochi ancora senza voto")
     args = parser.parse_args()
     try:
-        review(args.review) if args.review else main()
+        if args.review:
+            review(args.review)
+        elif args.export:
+            export(args.export)
+        else:
+            main()
     except (OSError, ValueError) as error:
         raise SystemExit(f"Errore: {error}") from None
     except (KeyboardInterrupt, EOFError):

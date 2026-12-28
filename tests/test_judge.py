@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from steamsearch import judge
@@ -24,6 +26,7 @@ def setup(tmp_path, games, monkeypatch):
     monkeypatch.setattr(judge, "read_uins", lambda path: [Uin(1, "d", "f", "zombie"),
                                                          Uin(2, "d", "f", "tags:horror")])
     monkeypatch.setattr(judge, "JUDGMENTS_PATH", tmp_path / "judgments.csv")
+    monkeypatch.setattr(judge, "AI_JUDGMENTS_PATH", tmp_path / "judgments_ai.csv")
     return tmp_path / "judgments.csv"
 
 
@@ -50,3 +53,19 @@ def test_review_changes_only_new_votes(setup, monkeypatch, games):
     judge.review([1])
     assert judge.read_judgments(setup) == {(1, 1): 2, (1, 2): 1}
     assert len(setup.read_text(encoding="utf-8").splitlines()) == 4  # intestazione e tre voti
+
+
+def test_export_contains_only_missing_games(setup, games, tmp_path):
+    judge.append_judgment(setup, 1, games[0], 2)
+    judge.export(tmp_path / "pool.jsonl")
+    rows = [json.loads(line) for line in (tmp_path / "pool.jsonl").read_text().splitlines()]
+    assert {(row["uin"], row["app_id"]) for row in rows} == {(1, 2), (2, 1), (2, 3)}
+
+
+def test_enter_confirms_ai_proposal(setup, games, monkeypatch):
+    for game in games[:2]:
+        judge.append_judgment(judge.AI_JUDGMENTS_PATH, 1, game, 1)
+    answers = iter(["", "2", "q"])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
+    judge.main()
+    assert sorted(judge.read_judgments(setup).values()) == [1, 2]
