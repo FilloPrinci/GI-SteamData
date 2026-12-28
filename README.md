@@ -87,7 +87,7 @@ python -m steamsearch.judge
 
 Raccoglie i primi 10 risultati di ogni configurazione e chiede un voto per ogni gioco: 0 non pertinente, 1 in parte, 2 pertinente. L'ordine è casuale e non si vede quale motore ha trovato il gioco, per non influenzare il voto. I voti sono salvati subito in `benchmark/judgments.csv`: si può smettere e riprendere quando si vuole. Con `--review 1 3` si rivedono i voti delle UIN 1 e 3: Invio conferma quello attuale.
 
-Per una parte dei giochi l'AI ha proposto un voto, salvato in `benchmark/judgments_ai.csv` e poi confermato o corretto a mano.
+I voti delle UIN 1-6 sono stati dati a mano. Per 96 giochi delle UIN 7-10 li ha proposti l'AI (`benchmark/judgments_ai.csv`) e sono stati confermati senza modifiche.
 
 ```bash
 python -m steamsearch.evaluate
