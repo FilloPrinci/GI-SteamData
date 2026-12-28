@@ -140,47 +140,6 @@ def main() -> None:
     print("\nTutti i voti sono stati dati.")
 
 
-def review(numbers: list[int]) -> None:
-    """Ripropone i voti già dati per le UIN indicate."""
-    games = {game.app_id: game for game in read_corpus(CORPUS_PATH)}
-    judgments = read_judgments(JUDGMENTS_PATH)
-    for uin in read_uins(UIN_PATH):
-        if uin.number not in numbers:
-            continue
-        print(f"\n{'=' * 90}\nUIN {uin.number}: {uin.description}")
-        for (number, app_id), current in judgments.items():
-            if number != uin.number:
-                continue
-            relevance = ask(games[app_id], current)
-            if relevance is None:
-                return
-            if relevance != current:
-                append_judgment(JUDGMENTS_PATH, number, games[app_id], relevance)
-
-
-def main() -> None:
-    games = {game.app_id: game for game in read_corpus(CORPUS_PATH)}
-    engines = [load_engine(name) for name in ENGINES]
-    judgments = read_judgments(JUDGMENTS_PATH)
-    todo = [(uin, [app_id for app_id in build_pool(uin, engines)
-                   if (uin.number, app_id) not in judgments])
-            for uin in read_uins(UIN_PATH)]
-    left = sum(len(pool) for _, pool in todo)
-    print(f"Voti già dati: {len(judgments)}. Da dare: {left}.")
-    for uin, pool in todo:
-        if not pool:
-            continue
-        print(f"\n{'=' * 90}\nUIN {uin.number}: {uin.description}")
-        for app_id in pool:
-            relevance = ask(games[app_id])
-            if relevance is None:
-                print(f"Salvato. Restano {left} voti.")
-                return
-            append_judgment(JUDGMENTS_PATH, uin.number, games[app_id], relevance)
-            left -= 1
-    print("\nTutti i voti sono stati dati.")
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(prog="steamsearch.judge")
     parser.add_argument("--review", type=int, nargs="+", metavar="UIN",
