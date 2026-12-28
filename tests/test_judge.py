@@ -40,3 +40,13 @@ def test_stop_and_resume(setup, monkeypatch):
     final = judge.read_judgments(setup)
     assert first.items() <= final.items()
     assert set(final) == {(1, 1), (1, 2), (2, 1), (2, 3)}
+
+
+def test_review_changes_only_new_votes(setup, monkeypatch, games):
+    judge.append_judgment(setup, 1, games[0], 2)
+    judge.append_judgment(setup, 1, games[1], 0)
+    answers = iter(["", "1"])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
+    judge.review([1])
+    assert judge.read_judgments(setup) == {(1, 1): 2, (1, 2): 1}
+    assert len(setup.read_text(encoding="utf-8").splitlines()) == 4  # intestazione e tre voti

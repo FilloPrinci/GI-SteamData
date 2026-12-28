@@ -4,6 +4,7 @@ Con il pooling si giudicano solo i giochi trovati nei primi risultati di almeno
 una configurazione: controllarne 10.000 per ogni query sarebbe impossibile.
 """
 
+import argparse
 import csv
 import random
 import textwrap
@@ -24,6 +25,7 @@ def read_judgments(path: Path) -> Judgments:
     if not path.exists():
         return {}
     with path.open(newline="", encoding="utf-8") as source:
+        # Se un gioco compare due volte vale l'ultimo voto: è così che si corregge.
         return {(int(row["uin"]), int(row["app_id"])): int(row["relevance"])
                 for row in csv.DictReader(source)}
 
@@ -48,20 +50,44 @@ def build_pool(uin: Uin, engines: Iterable[SearchEngine], depth: int = POOL_DEPT
     return pool
 
 
-def ask(game: Game) -> int | None:
-    """Mostra il gioco e chiede il voto; None significa smettere."""
+def ask(game: Game, current: int | None = None) -> int | None:
+    """Mostra il gioco e chiede il voto; None significa smettere.
+
+    Se il gioco ha già un voto, Invio lo conferma.
+    """
     print(f"\n{game.title}")
     print(f"  Generi:    {', '.join(game.genres)}")
     print(f"  Tag:       {', '.join(game.tags)}")
     print(f"  Categorie: {', '.join(game.categories)}")
     print(textwrap.fill(textwrap.shorten(game.description, 700, placeholder=" [...]"),
                         width=90, initial_indent="  ", subsequent_indent="  "))
+    keep = "" if current is None else f", Invio = resta {current}"
     while True:
-        answer = input("Voto (0 = no, 1 = in parte, 2 = sì, q = esci): ").strip().lower()
+        answer = input(f"Voto (0 = no, 1 = in parte, 2 = sì{keep}, q = esci): ").strip().lower()
+        if answer == "" and current is not None:
+            return current
         if answer == "q":
             return None
         if answer in ("0", "1", "2"):
             return int(answer)
+
+
+def review(numbers: list[int]) -> None:
+    """Ripropone i voti già dati per le UIN indicate."""
+    games = {game.app_id: game for game in read_corpus(CORPUS_PATH)}
+    judgments = read_judgments(JUDGMENTS_PATH)
+    for uin in read_uins(UIN_PATH):
+        if uin.number not in numbers:
+            continue
+        print(f"\n{'=' * 90}\nUIN {uin.number}: {uin.description}")
+        for (number, app_id), current in judgments.items():
+            if number != uin.number:
+                continue
+            relevance = ask(games[app_id], current)
+            if relevance is None:
+                return
+            if relevance != current:
+                append_judgment(JUDGMENTS_PATH, number, games[app_id], relevance)
 
 
 def main() -> None:
@@ -88,8 +114,12 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(prog="steamsearch.judge")
+    parser.add_argument("--review", type=int, nargs="+", metavar="UIN",
+                        help="rivede i voti già dati per queste UIN")
+    args = parser.parse_args()
     try:
-        main()
+        review(args.review) if args.review else main()
     except (OSError, ValueError) as error:
         raise SystemExit(f"Errore: {error}") from None
     except (KeyboardInterrupt, EOFError):
