@@ -8,7 +8,8 @@ Confronto di tre sistemi di ricerca full-text (**PostgreSQL**, **PyLucene**, **W
 - [x] Motore Whoosh (BM25F, TF-IDF)
 - [x] Motore PostgreSQL (`ts_rank`, `ts_rank_cd`)
 - [x] Motore PyLucene (BM25, TF-IDF)
-- [ ] Benchmark: 10 UIN, giudizi di rilevanza, metriche, grafici
+- [x] Benchmark: 10 UIN, metriche e grafici
+- [ ] Giudizi di rilevanza confermati
 - [ ] Pagina web di confronto
 
 ## Installazione
@@ -87,6 +88,20 @@ python -m steamsearch.judge
 Raccoglie i primi 10 risultati di ogni configurazione e chiede un voto per ogni gioco: 0 non pertinente, 1 in parte, 2 pertinente. L'ordine è casuale e non si vede quale motore ha trovato il gioco, per non influenzare il voto. I voti sono salvati subito in `benchmark/judgments.csv`: si può smettere e riprendere quando si vuole. Con `--review 1 3` si rivedono i voti delle UIN 1 e 3: Invio conferma quello attuale.
 
 Per una parte dei giochi l'AI ha proposto un voto, salvato in `benchmark/judgments_ai.csv` e poi confermato o corretto a mano.
+
+```bash
+python -m steamsearch.evaluate
+```
+
+Esegue le 10 query sulle 6 configurazioni e salva in `results/` le misure per ogni query, le medie e i grafici.
+
+| Misura | Cosa dice |
+|---|---|
+| P@10 | quanti dei primi 10 risultati sono pertinenti (voto 2) |
+| MAP | come P@10, ma premia chi mette i pertinenti più in alto |
+| NDCG@10 | quanto la classifica si avvicina a quella ideale, usando anche i voti 1 |
+
+Il numero totale di giochi pertinenti è stimato dai soli giochi votati.
 
 ## Test
 
