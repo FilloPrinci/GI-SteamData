@@ -13,19 +13,28 @@ Confronto di tre sistemi di ricerca full-text (**PostgreSQL**, **PyLucene**, **W
 
 ## Installazione
 
-Serve Docker, oppure Podman con `podman compose`. PyLucene è già compilato nell'immagine di base.
+Su Fedora, una volta sola:
 
 ```bash
-docker compose build
-docker compose run --rm app python scripts/check_environment.py
+sudo dnf install postgresql-server java-devel gcc-c++ python3-devel
+./setup.sh
 ```
 
-Il secondo comando deve stampare `[OK]` per tutti e tre i sistemi.
+Serve Java 21 o successivo. Lo script crea l'ambiente Python, compila PyLucene e avvia un PostgreSQL privato nella cartella del progetto. Alla fine deve stampare `[OK]` per tutti e tre i sistemi.
+
+A ogni nuova sessione di lavoro:
+
+```bash
+source .venv/bin/activate
+scripts/db.sh start    # per spegnerlo: scripts/db.sh stop
+```
+
+PyLucene non è su PyPI: `scripts/build_pylucene.py` scarica i JAR ufficiali di Lucene e genera con JCC il modulo Python per le sole classi usate dal progetto.
 
 ## Preparazione dei dati
 
 ```bash
-docker compose run --rm app python scripts/prepare_dataset.py
+python scripts/prepare_dataset.py
 ```
 
 Scarica il dataset, lo pulisce e salva 10.000 giochi in `data/processed/corpus.jsonl`. Il numero di giochi rimasti dopo ogni filtro è in `data/processed/corpus_stats.json`.
@@ -38,8 +47,8 @@ Fonte: [FronkonGames/steam-games-dataset](https://huggingface.co/datasets/Fronko
 ## Uso
 
 ```bash
-docker compose run --rm app python -m steamsearch.cli index whoosh
-docker compose run --rm app python -m steamsearch.cli search whoosh "open world survival" --ranking bm25
+python -m steamsearch.cli index whoosh
+python -m steamsearch.cli search whoosh "open world survival" --ranking bm25
 ```
 
 Esempi di query per Whoosh:
@@ -57,5 +66,5 @@ Campi disponibili: `title`, `description`, `genres`, `tags`, `categories`, `deve
 ## Test
 
 ```bash
-docker compose run --rm app python -m pytest
+python -m pytest
 ```

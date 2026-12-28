@@ -8,7 +8,7 @@ RAW_DIR = ROOT / "data" / "raw"
 CORPUS_PATH = ROOT / "data" / "processed" / "corpus.jsonl"
 INDEX_DIR = ROOT / "data" / "indexes"
 DATABASE_URL = os.environ.get(
-    "DATABASE_URL", "postgresql://steamsearch:steamsearch@localhost/steamsearch"
+    "DATABASE_URL", "postgresql://steamsearch:steamsearch@127.0.0.1:5433/steamsearch"
 )
 
 # Campi cercati quando la query non ne specifica uno.
