@@ -2,11 +2,15 @@
 
 Confronto di tre sistemi di ricerca full-text (**PostgreSQL**, **PyLucene**, **Whoosh**) su un catalogo di giochi Steam. Progetto per l'esame di Gestione dell'Informazione, UNIMORE.
 
+## Uso dell'intelligenza artificiale
+
+Questo progetto è stato realizzato con l'AI: il codice, i test e la documentazione sono stati scritti con Claude (Anthropic), su indicazioni e scelte di Filippo.
+
 ## Stato
 
 - [x] Struttura, ambiente e preparazione dei dati
 - [x] Motore Whoosh (BM25F, TF-IDF)
-- [ ] Motore PostgreSQL (`ts_rank`, `ts_rank_cd`)
+- [x] Motore PostgreSQL (`ts_rank`, `ts_rank_cd`)
 - [ ] Motore PyLucene (BM25, TF-IDF)
 - [ ] Benchmark: 10 UIN, giudizi di rilevanza, metriche, grafici
 - [ ] Pagina web di confronto
@@ -49,19 +53,28 @@ Fonte: [FronkonGames/steam-games-dataset](https://huggingface.co/datasets/Fronko
 ```bash
 python -m steamsearch.cli index whoosh
 python -m steamsearch.cli search whoosh "open world survival" --ranking bm25
+python -m steamsearch.cli index postgres
+python -m steamsearch.cli search postgres "open world survival" --ranking ts_rank_cd
 ```
 
-Esempi di query per Whoosh:
+| Motore | Ranking |
+|---|---|
+| `whoosh` | `bm25`, `tfidf` |
+| `postgres` | `ts_rank`, `ts_rank_cd` |
+
+Le query si scrivono allo stesso modo in entrambi i motori:
 
 | Query | Significato |
 |---|---|
 | `zombie survival` | almeno uno dei due termini, in titolo o descrizione |
 | `"open world"` | frase esatta |
 | `tags:horror AND zombie` | campo specifico più testo libero |
-| `developers:valve` | solo un campo |
+| `zombie AND NOT tags:horror` | esclusione |
 | `surviv*` | prefisso |
 
 Campi disponibili: `title`, `description`, `genres`, `tags`, `categories`, `developers`, `publishers`.
+
+PostgreSQL non prevede la ricerca su campi nel suo linguaggio: la sintassi `campo:valore` è tradotta in SQL da `steamsearch/engines/postgres_query.py`.
 
 ## Test
 

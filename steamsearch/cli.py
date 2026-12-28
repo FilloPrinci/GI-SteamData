@@ -14,10 +14,14 @@ def load_engine(name: str) -> SearchEngine:
         from steamsearch.engines.whoosh_engine import WhooshEngine
 
         return WhooshEngine()
+    if name == "postgres":
+        from steamsearch.engines.postgres_engine import PostgresEngine
+
+        return PostgresEngine()
     raise ValueError(f"Motore sconosciuto: {name}")
 
 
-ENGINES = ("whoosh",)
+ENGINES = ("whoosh", "postgres")
 
 
 def main() -> None:
@@ -30,7 +34,7 @@ def main() -> None:
     search_cmd = commands.add_parser("search", help="esegue una query")
     search_cmd.add_argument("engine", choices=ENGINES)
     search_cmd.add_argument("query")
-    search_cmd.add_argument("-r", "--ranking", default="bm25")
+    search_cmd.add_argument("-r", "--ranking", help="variante di ranking (predefinita: la prima del motore)")
     search_cmd.add_argument("-k", type=int, default=10, help="numero di risultati")
 
     args = parser.parse_args()
@@ -41,8 +45,8 @@ def main() -> None:
             count = engine.build(read_corpus(CORPUS_PATH))
             print(f"{count} documenti indicizzati in {time.perf_counter() - start:.1f} s")
             return
-        results = engine.search(args.query, args.ranking, args.k)
-    except (ValueError, FileNotFoundError) as error:
+        results = engine.search(args.query, args.ranking or engine.rankings[0], args.k)
+    except (ValueError, OSError) as error:
         parser.exit(1, f"Errore: {error}\n")
     for position, result in enumerate(results, start=1):
         print(f"{position:>3}. {result.score:8.3f}  {result.title}  [{result.app_id}]")
